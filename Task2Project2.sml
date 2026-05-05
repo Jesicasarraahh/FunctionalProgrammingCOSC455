@@ -54,11 +54,12 @@ fun finishBinaryAdd ([], carry) = if carry then [true] else []
    are true *)
         val next_carry = (head andalso carry)  
     in 
+    (* basically finishing up the next ones *)
         sum :: finishBinaryAdd(rest, next_carry)
     end;
 
 (* 5. doBinaryAddition: The core recursive addition logic using Boolean logic *)
-
+(* Base Case: If both lists are empty, we just check if there's one last carry to add. *)
 fun doBinaryAddition ([], [], carry) = if carry then [true] else []
   | doBinaryAddition (list1, [], carry) = finishBinaryAdd(list1, carry)
   | doBinaryAddition ([], list2, carry) = finishBinaryAdd(list2, carry)
@@ -69,16 +70,21 @@ fun doBinaryAddition ([], [], carry) = if carry then [true] else []
         (* Carry is true if at least two inputs are true *)
         val next_carry = (h1 andalso h2) orelse (h1 andalso carry) orelse (h2 andalso carry)
     in
+    (* putting the sum bit in the list and recursing on the tails t1 and t2 with new carry *)
         sum :: doBinaryAddition(t1, t2, next_carry)
     end;
 
-(* 6. binaryAddition: The main function required by the project *)
+(* 6. binaryAddition *)
+(* preparing data and running addition *)
+(* first reverse list and then turn them into boolean *)
 fun binaryAddition (L1, L2) =
     let
         val revL1 = to_bool_list(reverse L1)
         val revL2 = to_bool_list(reverse L2)
+        (* starting the addition with the reversed lists and a carry of 'false' (0) *)
         val result = doBinaryAddition(revL1, revL2, false)
     in
+        (* turning the Booleans back to Ints and reverse it one last time *)
         reverse(to_int_list(result))
     end;
 
@@ -89,15 +95,16 @@ fun invert [] = []
 
 fun binarySubtraction (L1, L2) =
     let
+    (* Flip all the bits of the second list *)
         val invertedL2 = invert L2
         (* To get Two's Complement, we add 1 to the inverted list *)
         val twosComplementL2 = binaryAddition(invertedL2, [1])
+        (* adding the first list to this new negative-style list *)
         val result = binaryAddition(L1, twosComplementL2)
     in
-        (* We typically drop the overflow bit for fixed-width subtraction *)
         result 
     end;
 
-(* --- Test Cases --- *)
+
 binaryAddition([1,1,1,1,0], [1,0,1,1]); (* Should be [1,0,1,0,0,1] *)
-binarySubtraction([1,0,1,1,1,1], [1,0,1,1,0]); (* Example subtraction *)
+binarySubtraction([1,0,1,1,1,1], [1,0,1,1,0]); 
